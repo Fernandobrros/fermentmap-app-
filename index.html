@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FermentMap Pro — Análise R⁴</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* Paleta Profissional "Deep Slate" */
+      --bg-app: #0f172a;       /* Slate 900 */
+      --bg-card: #1e293b;      /* Slate 800 */
+      --bg-input: #0f172a;     
+      --border: #334155;       /* Slate 700 */
+      --text-primary: #f8fafc; /* Slate 50 */
+      --text-secondary: #94a3b8; /* Slate 400 */
+      
+      /* Cores Semânticas */
+      --primary: #3b82f6;      /* Blue 500 */
+      --primary-hover: #2563eb;
+      --success: #10b981;      /* Emerald 500 */
+      --danger: #ef4444;       /* Red 500 */
+      
+      /* Tipografia */
+      --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+    }
+
+    * { box-sizing: border-box; outline: none; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      -webkit-font-smoothing: antialiased;
+      font-size: 14px;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .logo {
+      width: 40px; height: 40px;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+    }
+    .brand-text h1 { margin: 0; font-size: 18px; font-weight: 600; }
+    .brand-text p { margin: 2px 0 0; color: var(--text-secondary); font-size: 12px; }
+    .badge {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--primary);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      vertical-align: middle;
+    }
+
+    .header-actions { margin-left: auto; }
+
+    /* LAYOUT PRINCIPAL */
+    .main-content {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+    }
+
+    /* ESTILO DOS CARDS */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .card-header h2, .card-header h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* FORMULÁRIOS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .full-width { grid-column: span 2; }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .form-group input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: white;
+      padding: 10px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+    .hint { display: block; font-size: 10px; color: var(--text-secondary); margin-top: 4px; opacity: 0.7; }
+
+    /* BOTÕES */
+    .actions {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .btn-secondary { background: var(--border); color: var(--text-primary); }
+    .btn-secondary:hover { background: #475569; }
+
+    .btn-text { background: transparent; color: var(--text-secondary); font-size: 12px; }
+    .btn-text:hover { text-decoration: underline; color: var(--danger); }
+
+    .btn-sm { padding: 8px 12px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+
+    /* GRÁFICO */
+    .graph-panel { display: flex; flex-direction: column; }
+    .canvas-wrapper {
+      flex: 1;
+      background: #020617;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .legend { font-size: 12px; color: var(--text-secondary); display: flex; gap: 12px; }
+    .dot { width: 8px; height: 8px; display: inline-block; border-radius: 50%; }
+    .dot.zone { background: rgba(134,239,172,0.5); }
+    .dot.ref { background: rgba(255,255,255,0.3); }
+    .dot.user { background: var(--primary); }
+
+    /* RESULTADOS E TABELAS */
+    .results-grid {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    /* Card Especial: Destaque de Produto */
+    .highlight-card {
+      border-left: 4px solid var(--success);
+      background: linear-gradient(to right, rgba(16, 185, 129, 0.05), var(--bg-card));
+    }
+    .guess-text { font-size: 18px; font-weight: 700; color: var(--success); margin-bottom: 4px; }
+    .guess-sub { font-size: 11px; color: var(--text-secondary); margin: 0; }
+
+    .stat-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .stat-value { font-size: 20px; font-weight: 600; color: var(--text-primary); }
+    .stat-sub { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+    .mono-sm { font-family: var(--font-mono); font-size: 13px; color: var(--primary); }
+
+    /* TABELA */
+    .table-responsive { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th {
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text-primary); }
+    td:last-child { text-align: right; }
+    tr:last-child td { border-bottom: none; }
+    .empty { text-align: center; color: var(--text-secondary); padding: 20px; font-style: italic; }
+
+    .calc-log { margin-top: 12px; }
+    summary { font-size: 11px; color: var(--primary); cursor: pointer; user-select: none; }
+    pre.calc {
+      background: #000;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #ccc;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    footer {
+      text-align: center; color: var(--border); font-size: 11px;
+      padding-top: 20px; border-top: 1px solid var(--border);
+    }
+
+    /* --- MODAL E FÓRMULAS --- */
+    .modal-backdrop {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      display: flex; justify-content: center; align-items: center;
+      transition: opacity 0.2s;
+    }
+    .modal-backdrop.hidden { opacity: 0; pointer-events: none; }
+
+    .modal-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 90%; max-width: 500px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      animation: slideUp 0.3s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .modal-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-header h2 { margin: 0; font-size: 16px; color: var(--text-primary); }
+    .btn-close {
+      background: none; border: none; color: var(--text-secondary);
+      font-size: 24px; cursor: pointer; line-height: 1;
+    }
+    .btn-close:hover { color: var(--text-primary); }
+
+    .modal-body { padding: 20px; }
+    .math-section { margin-bottom: 24px; }
+    .math-section h3 { margin: 0 0 8px; font-size: 14px; color: var(--primary); }
+    .math-section p { margin: 0 0 12px; font-size: 12px; color: var(--text-secondary); }
+
+    .equation {
+      background: rgba(0,0,0,0.3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex; justify-content: center; align-items: center;
+      font-family: 'Times New Roman', serif; font-style: italic;
+      font-size: 18px; color: var(--text-primary);
+    }
+    .var { font-weight: bold; margin: 0 2px; }
+    .fraction { display: inline-flex; flex-direction: column; align-items: center; margin: 0 8px; vertical-align: middle; }
+    .numerator { border-bottom: 1px solid #fff; padding: 0 4px 2px; }
+    .denominator { padding: 2px 4px 0; }
+    .root { font-size: 24px; margin-right: -4px; vertical-align: middle; }
+    .root-content { border-top: 1px solid #fff; padding-top: 4px; display: inline-block; vertical-align: middle; }
+
+    @media (max-width: 900px) {
+      .main-content { grid-template-columns: 1fr; }
+      .results-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="app-container">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">FM</div>
+        <div class="brand-text">
+          <h1>FermentMap <span class="badge">PRO</span></h1>
+          <p>Análise Multivariável de Fermentação</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button id="btn-docs" class="btn btn-secondary btn-sm">
+          <span>&Sigma;</span> Ver Documentação Técnica
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      
+      <section class="card input-panel">
+        <div class="card-header">
+          <h2>Dados da Amostra</h2>
+        </div>
+        
+        <div class="form-grid">
+          <div class="form-group">
+            <label>pH</label>
+            <input id="ph" type="number" step="0.01" placeholder="4.20" />
+            <span class="hint">Faixa: 2.8 - 5.6</span>
+          </div>
+
+          <div class="form-group">
+            <label>°Brix</label>
+            <input id="brix" type="number" step="0.1" placeholder="12.5" />
+            <span class="hint">Faixa: 0 - 28</span>
+          </div>
+
+          <div class="form-group">
+            <label>Densidade (SG)</label>
+            <input id="sg" type="number" step="0.001" placeholder="1.050" />
+            <span class="hint">Ref: 0.990 - 1.120</span>
+          </div>
+
+          <div class="form-group">
+            <label>CO₂ (g/L)</label>
+            <input id="co2" type="number" step="0.1" placeholder="3.2" />
+            <span class="hint">Faixa: 0 - 12</span>
+          </div>
+
+          <div class="form-group full-width">
+            <label>Identificação</label>
+            <input id="label" type="text" placeholder="Ex: Lote 04 - Dia 2" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="analyze" class="btn btn-primary">Executar Análise</button>
+          <button id="example" class="btn btn-secondary">Gerar Exemplo Aleatório</button>
+          <button id="clear" class="btn btn-text">Limpar</button>
+        </div>
+      </section>
+
+      <section class="card graph-panel">
+        <div class="card-header">
+          <h2>Projeção 2D (pH × °Brix)</h2>
+          <div class="legend">
+            <span class="dot zone"></span> Zonas
+            <span class="dot ref"></span> Base
+            <span class="dot user"></span> Amostra
+          </div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="plot" width="900" height="600"></canvas>
+        </div>
+      </section>
+
+      <section class="results-grid">
+        
+        <div class="card highlight-card">
+          <div class="card-header">
+            <h3>Diagnóstico do Produto</h3>
+          </div>
+          <div class="product-result">
+            <div id="product-guess" class="guess-text">Aguardando dados...</div>
+            <p class="guess-sub">Baseado na assinatura físico-química dos dados inseridos.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">Fase Detectada</div>
+          <div id="phase" class="stat-value">—</div>
+          <div id="confidence" class="stat-sub">Confiança: —</div>
+        </div>
+
+        <div class="card">
+          <div class="stat-label">Vetor R⁴</div>
+          <div id="r4" class="stat-value mono-sm">—</div>
+          <div class="stat-sub">Input Normalizado</div>
+        </div>
+
+        <div class="card full-width">
+          <div class="card-header">
+            <h3>Cálculo Detalhado (Vizinhos Próximos)</h3>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Fase Vizinha</th>
+                  <th>Vetor Referência</th>
+                  <th>Distância</th>
+                </tr>
+              </thead>
+              <tbody id="neighbors">
+                <tr><td colspan="4" class="empty">Nenhuma análise realizada.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="calc-log">
+            <details>
+              <summary>Ver log de normalização e pesos</summary>
+              <pre id="calc">—</pre>
+            </details>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+    
+    <footer>
+      FermentMap Pro v2.1 • Modelo Didático
+    </footer>
+  </div>
+
+  <div id="math-modal" class="modal-backdrop hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Metodologia Matemática</h2>
+        <button id="close-modal" class="btn-close">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        
+        <div class="math-section">
+          <h3>1. Normalização Min-Max</h3>
+          <p>Para evitar viés de escala, todas as variáveis são mapeadas para o intervalo [0, 1].</p>
+          <div class="equation">
+            <span class="var">x'</span> = 
+            <div class="fraction">
+              <span class="numerator"><span class="var">x</span> - <span class="var">min</span></span>
+              <span class="denominator"><span class="var">max</span> - <span class="var">min</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="math-section">
+          <h3>2. Distância Euclidiana em R⁴</h3>
+          <p>Cálculo da proximidade entre a amostra do usuário (A) e os pontos de referência (B).</p>
+          <div class="equation">
+            <span class="var">d</span>(A,B) = 
+            <span class="root">&radic;</span>
+            <span class="root-content">
+              &sum; (<span class="var">A</span><sub>i</sub> - <span class="var">B</span><sub>i</sub>)²
+            </span>
+          </div>
+        </div>
+
+        <div class="math-section">
+          <h3>3. kNN com Votação Ponderada</h3>
+          <p>Os 5 vizinhos mais próximos votam. O peso do voto é inversamente proporcional à distância.</p>
+          <div class="equation">
+            <span class="var">w</span> = 
+            <div class="fraction">
+              <span class="numerator">1</span>
+              <span class="denominator"><span class="var">d</span> + &epsilon;</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* FermentMap Pro — Logic Script v2.1 */
+
+    const el = (id) => document.getElementById(id);
+    const canvas = el("plot");
+    const ctx = canvas.getContext("2d");
+
+    // --- CONFIGURAÇÕES GERAIS ---
+    const CONFIG = {
+      // Eixos do Gráfico
+      axis: { phMin: 2.8, phMax: 5.6, brixMin: 0, brixMax: 28 },
+      
+      // Normalização para o cálculo kNN (Min/Max por dimensão)
+      norm: {
+        min: [2.8, 0.0, 0.990, 0.0],
+        max: [5.6, 28.0, 1.120, 12.0]
+      },
+      
+      // Cores
+      colors: {
+        bgCanvas: "#020617",
+        zoneInitial: "rgba(134,239,172,0.08)",
+        zoneInter: "rgba(253,230,138,0.08)",
+        zoneFinal: "rgba(252,165,165,0.08)",
+        text: "#94a3b8",
+        grid: "rgba(51, 65, 85, 0.5)",
+        primary: "#3b82f6",
+        textLight: "#ffffff"
+      }
+    };
+
+    // --- DADOS DE TREINAMENTO (BASE) ---
+    const REFS = [
+      // Inicial
+      { phase: "Inicial", r4: [5.20, 22.0, 1.085, 0.6] },
+      { phase: "Inicial", r4: [5.00, 18.0, 1.072, 0.9] },
+      { phase: "Inicial", r4: [4.80, 16.0, 1.065, 1.2] },
+      // Intermediária
+      { phase: "Intermediária", r4: [4.40, 12.0, 1.040, 2.2] },
+      { phase: "Intermediária", r4: [4.10,  9.0, 1.028, 3.0] },
+      { phase: "Intermediária", r4: [3.90,  7.0, 1.018, 3.8] },
+      // Final
+      { phase: "Final", r4: [3.70,  4.0, 1.010, 5.5] },
+      { phase: "Final", r4: [3.50,  2.5, 1.004, 6.8] },
+      { phase: "Final", r4: [3.30,  1.0, 0.998, 7.8] },
+    ];
+
+    const ZONES = [
+      { name: "Inicial", color: CONFIG.colors.zoneInitial, rect: { ph0: 4.2, ph1: 5.6, br0: 10, br1: 28 } },
+      { name: "Intermediária", color: CONFIG.colors.zoneInter, rect: { ph0: 3.6, ph1: 4.6, br0: 5, br1: 16 } },
+      { name: "Final", color: CONFIG.colors.zoneFinal, rect: { ph0: 2.8, ph1: 3.9, br0: 0, br1: 7 } },
+    ];
+
+    let userPoints = [];
+
+    /* --- FEATURE: DETECÇÃO DE PRODUTO --- */
+    function detectProductProfile(ph, brix, sg) {
+      // Hidromel
+      if (sg > 1.060 && ph > 3.8 && ph < 5.0) return "Hidromel (Tradicional/Sack)";
+      // Cerveja
+      if (ph > 4.9 && sg > 1.035 && sg < 1.080) return "Cerveja (Mosto)";
+      if (ph > 4.0 && ph < 4.8 && brix < 9 && sg < 1.025) return "Cerveja (Ale/Lager)";
+      // Kombucha
+      if (ph < 3.6) return "Kombucha / Sour";
+      // Vinho
+      if (brix > 21 && ph < 3.8) return "Vinho (Uva)";
+      // Sidra
+      if (ph > 3.0 && ph < 3.9 && sg < 1.065 && sg > 0.995) return "Sidra";
+      // Genérico
+      if (brix < 3 && sg < 1.008) return "Wash Neutro / Final Seco";
+      return "Perfil Genérico / Misto";
+    }
+
+    /* --- MATEMÁTICA: kNN & DISTÂNCIA --- */
+    function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+
+    function normalize(v){
+      return v.map((x, i) => {
+        const min = CONFIG.norm.min[i];
+        const max = CONFIG.norm.max[i];
+        return (max === min) ? 0 : (x - min) / (max - min);
+      });
+    }
+
+    function dist(a, b){
+      return Math.sqrt(a.reduce((sum, val, i) => sum + Math.pow(val - b[i], 2), 0));
+    }
+
+    function kNNClassify(r4, k=5){
+      const u = normalize(r4);
+      const scored = REFS.map(ref => ({
+        phase: ref.phase,
+        r4: ref.r4,
+        d: dist(u, normalize(ref.r4))
+      })).sort((x,y) => x.d - y.d);
+
+      const top = scored.slice(0, k);
+      const votes = {};
+      const eps = 1e-6;
+
+      top.forEach(n => {
+        const w = 1 / (n.d + eps);
+        votes[n.phase] = (votes[n.phase] || 0) + w;
+      });
+
+      let bestPhase = null, bestScore = -1;
+      Object.entries(votes).forEach(([ph, sc]) => {
+        if (sc > bestScore) { bestScore = sc; bestPhase = ph; }
+      });
+
+      const total = Object.values(votes).reduce((a,b)=>a+b,0) || 1;
+      return { bestPhase, conf: bestScore/total, neighbors: top, votes };
+    }
+
+    /* --- CANVAS & GRÁFICOS --- */
+    const PLOT = {
+      pad: 40,
+      get x0(){ return this.pad; },
+      get y0(){ return this.pad; },
+      get w(){ return canvas.width - this.pad*2; },
+      get h(){ return canvas.height - this.pad*2; }
+    };
+
+    function toCanvasX(ph){
+      const t = (ph - CONFIG.axis.phMin) / (CONFIG.axis.phMax - CONFIG.axis.phMin);
+      return PLOT.x0 + t * PLOT.w;
+    }
+    function toCanvasY(brix){
+      const t = (brix - CONFIG.axis.brixMin) / (CONFIG.axis.brixMax - CONFIG.axis.brixMin);
+      return PLOT.y0 + (1 - t) * PLOT.h;
+    }
+
+    function drawAxes(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = CONFIG.colors.bgCanvas; 
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+
+      ZONES.forEach(z => {
+        const xA = toCanvasX(z.rect.ph0);
+        const xB = toCanvasX(z.rect.ph1);
+        const yA = toCanvasY(z.rect.br0);
+        const yB = toCanvasY(z.rect.br1);
+        ctx.fillStyle = z.color;
+        ctx.fillRect(Math.min(xA,xB), Math.min(yA,yB), Math.abs(xB-xA), Math.abs(yB-yA));
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.font = "bold 14px Inter, sans-serif";
+        ctx.fillText(z.name.toUpperCase(), Math.min(xA,xB)+10, Math.min(yA,yB)+20);
+      });
+
+      ctx.strokeStyle = CONFIG.colors.grid;
+      ctx.lineWidth = 1;
+      const gridN = 8;
+      for (let i=0; i<=gridN; i++){
+        ctx.beginPath(); 
+        const gx = PLOT.x0 + (i/gridN)*PLOT.w;
+        ctx.moveTo(gx, PLOT.y0); ctx.lineTo(gx, PLOT.y0+PLOT.h); ctx.stroke();
+        
+        ctx.beginPath();
+        const gy = PLOT.y0 + (i/gridN)*PLOT.h;
+        ctx.moveTo(PLOT.x0, gy); ctx.lineTo(PLOT.x0+PLOT.w, gy); ctx.stroke();
+      }
+
+      ctx.fillStyle = CONFIG.colors.text;
+      ctx.font = "12px Inter, sans-serif";
+      for (let i=0; i<=7; i++){
+        const val = CONFIG.axis.phMin + (i/7)*(CONFIG.axis.phMax - CONFIG.axis.phMin);
+        const x = toCanvasX(val);
+        ctx.fillText(val.toFixed(1), x-10, PLOT.y0 + PLOT.h + 20);
+      }
+      for (let i=0; i<=7; i++){
+        const val = CONFIG.axis.brixMin + (i/7)*(CONFIG.axis.brixMax - CONFIG.axis.brixMin);
+        const y = toCanvasY(val);
+        ctx.fillText(val.toFixed(0), PLOT.x0 - 25, y+4);
+      }
+
+      ctx.save();
+      ctx.fillStyle = CONFIG.colors.textLight;
+      ctx.font = "bold 12px Inter, sans-serif";
+      ctx.fillText("pH", PLOT.x0 + PLOT.w - 20, PLOT.y0 + PLOT.h + 35);
+      ctx.translate(15, PLOT.y0 + 20);
+      ctx.rotate(-Math.PI/2);
+      ctx.fillText("°Brix", 0, 0);
+      ctx.restore();
+    }
+
+    function drawPoints(){
+      REFS.forEach(r => {
+        const x = toCanvasX(r.r4[0]);
+        const y = toCanvasY(r.r4[1]);
+        ctx.fillStyle = "rgba(255,255,255,0.2)";
+        ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2); ctx.fill();
+      });
+
+      userPoints.forEach((p, i) => {
+        const x = toCanvasX(p.ph);
+        const y = toCanvasY(p.brix);
+        ctx.fillStyle = "rgba(59, 130, 246, 0.3)";
+        ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = CONFIG.colors.primary;
+        ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.fillText(p.label || `Amostra ${i+1}`, x+12, y+4);
+      });
+    }
+
+    function renderPlot(){ drawAxes(); drawPoints(); }
+
+    /* --- CONTROLES DA UI --- */
+    function readInput(){
+      const ph = Number(el("ph").value);
+      const brix = Number(el("brix").value);
+      const sg = Number(el("sg").value);
+      const co2 = Number(el("co2").value);
+      const label = (el("label").value || "").trim();
+
+      if ([ph,brix,sg,co2].some(x => !Number.isFinite(x))) return { error: "Preencha todos os campos numéricos." };
+
+      return { 
+        ph: clamp(ph, CONFIG.norm.min[0], CONFIG.norm.max[0]),
+        brix: clamp(brix, CONFIG.norm.min[1], CONFIG.norm.max[1]),
+        sg: clamp(sg, CONFIG.norm.min[2], CONFIG.norm.max[2]),
+        co2: clamp(co2, CONFIG.norm.min[3], CONFIG.norm.max[3]),
+        label 
+      };
+    }
+
+    function updateResult(res, r4){
+      el("phase").textContent = res.bestPhase;
+      el("confidence").textContent = `Confiança: ${(res.conf*100).toFixed(1)}%`;
+      el("r4").textContent = `(${r4[0].toFixed(2)}, ${r4[1].toFixed(1)}, ${r4[2].toFixed(3)}, ${r4[3].toFixed(1)})`;
+      
+      el("product-guess").textContent = detectProductProfile(r4[0], r4[1], r4[2]);
+
+      const tb = el("neighbors");
+      tb.innerHTML = "";
+      res.neighbors.forEach((n, i) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>#${i+1}</strong></td>
+          <td>${n.phase}</td>
+          <td style="font-family: monospace; font-size: 11px; opacity: 0.8;">
+            (${n.r4[0].toFixed(2)}, ${n.r4[1].toFixed(1)}, ${n.r4[2].toFixed(3)}, ${n.r4[3].toFixed(1)})
+          </td>
+          <td>${n.d.toFixed(4)}</td>
+        `;
+        tb.appendChild(tr);
+      });
+
+      const u = normalize(r4);
+      let log = `--- LOG DE CÁLCULO ---\n`;
+      log += `1. Normalizado: [${u.map(x=>x.toFixed(3)).join(", ")}]\n`;
+      log += `2. Pesos por fase:\n`;
+      Object.entries(res.votes).sort((a,b) => b[1] - a[1])
+        .forEach(([k,v]) => log += `   ${k.padEnd(14)}: ${v.toFixed(2)}\n`);
+      el("calc").textContent = log;
+    }
+
+    function generateRandomExample() {
+      const phases = ["Inicial", "Intermediária", "Final"];
+      const pick = phases[Math.floor(Math.random() * phases.length)];
+      let ph, brix, sg, co2;
+
+      if (pick === "Inicial") {
+        ph = 4.5 + Math.random() * 1.0; brix = 16 + Math.random() * 10;
+        sg = 1.065 + Math.random() * 0.045; co2 = Math.random() * 1.5;
+      } else if (pick === "Intermediária") {
+        ph = 3.8 + Math.random() * 0.7; brix = 6 + Math.random() * 9;
+        sg = 1.020 + Math.random() * 0.040; co2 = 1.5 + Math.random() * 4.0;
+      } else {
+        ph = 3.0 + Math.random() * 0.8; brix = 0 + Math.random() * 5;
+        sg = 0.990 + Math.random() * 0.025; co2 = 4.0 + Math.random() * 4.0;
+      }
+
+      el("ph").value = ph.toFixed(2); el("brix").value = brix.toFixed(1);
+      el("sg").value = sg.toFixed(3); el("co2").value = co2.toFixed(1);
+      
+      const products = ["Hidromel", "Cerveja Ale", "Sidra", "Vinho Jovem", "Kombucha"];
+      const randomProduct = products[Math.floor(Math.random() * products.length)];
+      el("label").value = `Simulação: ${randomProduct} (${pick})`;
+      
+      el("product-guess").textContent = "Clique em Executar Análise...";
+      el("phase").textContent = "—";
+    }
+
+    // --- EVENTOS ---
+    el("analyze").addEventListener("click", () => {
+      const data = readInput();
+      if (data.error) { alert(data.error); return; }
+      const r4 = [data.ph, data.brix, data.sg, data.co2];
+      const res = kNNClassify(r4);
+      userPoints.push({ ph: data.ph, brix: data.brix, label: data.label });
+      renderPlot();
+      updateResult(res, r4);
+    });
+
+    el("example").addEventListener("click", generateRandomExample);
+
+    el("clear").addEventListener("click", () => {
+      userPoints = [];
+      el("ph").value = ""; el("brix").value = ""; el("sg").value = ""; el("co2").value = "";
+      el("label").value = "";
+      el("phase").textContent = "—"; el("confidence").textContent = "Confiança: —";
+      el("r4").textContent = "—"; el("product-guess").textContent = "Aguardando dados...";
+      el("neighbors").innerHTML = '<tr><td colspan="4" class="empty">Nenhuma análise realizada.</td></tr>';
+      el("calc").textContent = "—";
+      renderPlot();
+    });
+
+    // Modal
+    const modal = el("math-modal");
+    const btnOpenDocs = el("btn-docs");
+    const btnCloseModal = el("close-modal");
+
+    if(btnOpenDocs) btnOpenDocs.addEventListener("click", () => modal.classList.remove("hidden"));
+    if(btnCloseModal) btnCloseModal.addEventListener("click", () => modal.classList.add("hidden"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+    // Init
+    renderPlot();
+  </script>
+</body>
+</html>
